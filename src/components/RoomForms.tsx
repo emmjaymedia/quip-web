@@ -97,7 +97,7 @@ export function WritePost() {
         {state?.error && <p className="notice notice-danger t-body-s" role="alert">{state.error}</p>}
 
         <div className="flex flex-wrap items-center gap-3">
-          <SubmitButton className="btn btn-primary btn-l" pending="Sending…" disabled={pii.length > 0}><ArrowRight /> Submit for review</SubmitButton>
+          <SubmitButton className="btn btn-primary btn-l" pending="Posting…" disabled={pii.length > 0}><ArrowRight /> Post to the room</SubmitButton>
           {pii.length > 0 && (
             <button type="button" className="btn btn-secondary btn-l" onClick={() => { setTitle(scrub(title)); setBody(scrub(body)); }}>Remove highlighted details</button>
           )}
@@ -111,7 +111,7 @@ export function WritePost() {
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="grid size-9 place-items-center rounded-full bg-[var(--bg-peer-subtle)] t-label-s text-[var(--text-peer)]">?</span>
-              <div className="grid"><span className="t-label-m">Your thread alias</span><span className="t-caption quiet">After review</span></div>
+              <div className="grid"><span className="t-label-m">Your thread alias</span><span className="t-caption quiet">Posted just now</span></div>
             </div>
             <span className={`tag ${w.tone} !px-2.5 !py-0.5 !text-xs`}>{w.tag}</span>
           </div>
@@ -124,7 +124,7 @@ export function WritePost() {
         </div>
         <ul className="card grid gap-3 p-5 t-body-s muted">
           <li className="flex gap-3"><Lock className="size-4 flex-none" aria-hidden /> Visible to signed-in members only, never search engines.</li>
-          <li className="flex gap-3"><ShieldCheck className="size-4 flex-none" aria-hidden /> A moderator reads new posts before they appear.</li>
+          <li className="flex gap-3"><ShieldCheck className="size-4 flex-none" aria-hidden /> Anyone can report a post, and moderators review every report.</li>
           <li className="flex gap-3"><EyeOff className="size-4 flex-none" aria-hidden /> Shown with a random alias made just for this thread.</li>
           <li className="flex gap-3"><Trash2 className="size-4 flex-none" aria-hidden /> You can delete it any time from My space.</li>
         </ul>

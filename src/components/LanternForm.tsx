@@ -20,7 +20,7 @@ export function LanternForm() {
       </div>
     ) : (
       <div className="anim-in mx-auto grid w-full max-w-[720px] justify-items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-6 py-4 text-center" role="status">
-        <p className="t-label-l text-[var(--quip-paper-50)]">Your lantern is lit. It rises once it&apos;s been checked, then glows for 24 hours.</p>
+        <p className="t-label-l text-[var(--quip-paper-50)]">Your lantern is lit. It glows in the sky for the next 24 hours.</p>
       </div>
     );
   }

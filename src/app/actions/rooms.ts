@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveMember, requireMember } from "@/lib/auth";
 import { LIMITS } from "@/lib/config";
-import { assessRisk, findPii, piiLabel } from "@/lib/screening";
+import { findPii, piiLabel } from "@/lib/screening";
+import { vetContent } from "@/lib/moderation";
 import { db } from "@/lib/supabase/admin";
 
 export type FormState = null | { error?: string; ok?: boolean; fields?: Record<string, string> };
@@ -29,18 +30,17 @@ export async function createThread(_: FormState, form: FormData): Promise<FormSt
 
   const admin = db();
   if (!admin) return { error: "Posting switches on once the database is connected.", fields: raw };
-  const risk = assessRisk(`${parsed.data.title}\n${parsed.data.body}`);
-  // Every post waits for a moderator; risky ones are flagged so they're read first.
+  const verdict = await vetContent("thread", `${parsed.data.title}\n${parsed.data.body}`);
   const { data, error } = await admin
     .from("threads")
-    .insert({ ...parsed.data, author_id: me.id, status: "pending", flag_reason: risk === "urgent" ? "risk" : null })
+    .insert({ ...parsed.data, author_id: me.id, status: verdict.status, flag_reason: verdict.reason })
     .select("id")
     .single();
   if (error || !data) return { error: "That didn't send. Please try again.", fields: raw };
   const { data: alias } = await admin.rpc("thread_alias", { p_thread: data.id, p_user: me.id });
   if (alias) await admin.from("threads").update({ author_alias: alias }).eq("id", data.id);
   revalidatePath("/rooms");
-  redirect(`/rooms/submitted?id=${data.id}${risk === "urgent" ? "&care=1" : ""}`);
+  redirect(verdict.status === "published" ? `/rooms/${data.id}?posted=1` : `/rooms/submitted?id=${data.id}&care=1`);
 }
 
 export async function createReply(_: FormState, form: FormData): Promise<FormState> {
@@ -56,8 +56,9 @@ export async function createReply(_: FormState, form: FormData): Promise<FormSta
   const { data: thread } = await admin.from("threads").select("id, status").eq("id", threadId).maybeSingle();
   if (!thread || thread.status !== "published") return { error: "This conversation is closed." };
   const { data: alias } = await admin.rpc("thread_alias", { p_thread: threadId, p_user: me.id });
-  const held = assessRisk(body) === "urgent";
-  const { error } = await admin.from("replies").insert({ thread_id: threadId, author_id: me.id, author_alias: alias, body, status: held ? "pending" : "published" });
+  const verdict = await vetContent("reply", body);
+  const held = verdict.status === "pending";
+  const { error } = await admin.from("replies").insert({ thread_id: threadId, author_id: me.id, author_alias: alias, body, status: verdict.status });
   if (error) return { error: "That didn't send. Please try again.", fields: { body } };
   revalidatePath(`/rooms/${threadId}`);
   return held ? { ok: true, error: "Thanks. Your reply is with a moderator first because it mentions safety." } : { ok: true };

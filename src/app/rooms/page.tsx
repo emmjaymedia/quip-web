@@ -60,7 +60,7 @@ export default async function RoomsPage({ searchParams }: PageProps<"/rooms">) {
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="grid max-w-[560px] gap-2">
             <h1 className="t-h1">The room</h1>
-            <p className="t-body-m muted">Anonymous perspectives from people who&apos;ve been there. Every post is read by a moderator before it appears.</p>
+            <p className="t-body-m muted">Anonymous perspectives from people who&apos;ve been there. Posts appear right away, and moderators act on anything that&apos;s reported.</p>
           </div>
           <Link href={me ? "/rooms/new" : "/join?next=/rooms/new"} className="btn btn-primary"><PenLine /> Write a post</Link>
         </header>
@@ -109,7 +109,7 @@ export default async function RoomsPage({ searchParams }: PageProps<"/rooms">) {
             <div className="h-24" />
           </div>
         ) : rows.length === 0 ? (
-          <EmptyState art="/illustrations/armchair.svg" title="Nothing here yet" body="Be the first to share. It can be one sentence, and a moderator will read it before it appears." action={<Link href="/rooms/new" className="btn btn-secondary">Write a post</Link>} />
+          <EmptyState art="/illustrations/armchair.svg" title="Nothing here yet" body="Be the first to share. It can be one sentence." action={<Link href="/rooms/new" className="btn btn-secondary">Write a post</Link>} />
         ) : (
           <ul className="grid gap-4">
             {rows.map((t) => {

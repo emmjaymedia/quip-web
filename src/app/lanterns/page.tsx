@@ -93,7 +93,7 @@ export default async function LanternSky() {
               <Link href="/join?next=/lanterns" className="btn btn-lamp btn-s"><ArrowRight /> Join to light one</Link>
             </div>
           )}
-          <p className="text-center t-caption text-[var(--quip-ink-300)]">Checked for safety before it rises &middot; fades after 24 hours &middot; no replies, no profiles, no counts</p>
+          <p className="text-center t-caption text-[var(--quip-ink-300)]">Fades after 24 hours &middot; report anything unkind &middot; no replies, no profiles, no counts</p>
         </div>
       </div>
     </div>

@@ -118,7 +118,7 @@ export default async function Home() {
           <Link href="/rooms" className="card card-link grid content-start gap-3 p-6">
             <span className="badge bg-[var(--bg-peer-subtle)] text-[var(--text-peer)]"><Users aria-hidden /></span>
             <h3 className="t-title-l">Ask the room</h3>
-            <p className="t-body-s muted">Post anonymously with a new name for every thread, and say what kind of reply would help. A person reads every post first.</p>
+            <p className="t-body-s muted">Post anonymously with a new name for every thread, and say what kind of reply would help. Moderators look after the room.</p>
             <span className="inline-flex items-center gap-1 t-label-m text-[var(--text-brand)]">Explore the room <ArrowRight className="size-4" aria-hidden /></span>
           </Link>
         </div>
@@ -223,7 +223,7 @@ export default async function Home() {
             <Link href="/lanterns" className="btn btn-lamp btn-l"><Lamp /> Light a lantern</Link>
             <Link href="/lanterns" className="btn btn-l border-[var(--quip-ink-700)] bg-[var(--quip-night-850)] text-[var(--quip-paper-50)] hover:bg-[var(--quip-night-800)]"><ArrowRight /> Look at the sky</Link>
           </div>
-          <p className="t-caption text-[var(--quip-ink-300)]">Every lantern is checked for safety before it rises. No replies, no profiles, no counts.</p>
+          <p className="t-caption text-[var(--quip-ink-300)]">No replies, no profiles, no counts. Anything reported is checked by a person.</p>
         </div>
       </section>
 

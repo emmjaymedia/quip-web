@@ -109,7 +109,7 @@ export default async function ConsolePage({ searchParams }: PageProps<"/console"
     ]);
     const refs = [...(t.data ?? []).map((x) => ({ type: "thread", id: x.id })), ...(r.data ?? []).map((x) => ({ type: "reply", id: x.id })), ...(l.data ?? []).map((x) => ({ type: "lantern", id: x.id }))];
     const items = [...(await loadTargets(refs)).values()];
-    body = items.length === 0 ? <EmptyState title="Nothing waiting" body="New posts and lanterns wait here until a moderator publishes them." /> : (
+    body = items.length === 0 ? <EmptyState title="Nothing waiting" body="Posts that mention someone being in danger wait here for a person to read first." /> : (
       <ul className="grid gap-4">{items.map((i) => <li key={i.id} className="card p-5"><ItemCard item={i} /></li>)}</ul>
     );
   }

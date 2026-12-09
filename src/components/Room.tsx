@@ -104,7 +104,7 @@ export function YourActivity({ items }: { items: { id: string; title: string; st
           </li>
         ))}
       </ul>
-      {items.some((i) => i.status === "pending") && <p className="t-caption quiet">A moderator reads every post before it appears.</p>}
+      {items.some((i) => i.status === "pending") && <p className="t-caption quiet">Held for a moderator because it mentions safety.</p>}
     </section>
   );
 }

@@ -6,7 +6,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getProfile, requireActiveMember } from "@/lib/auth";
 import { LIMITS } from "@/lib/config";
-import { assessRisk, findPii, piiLabel } from "@/lib/screening";
+import { findPii, piiLabel } from "@/lib/screening";
+import { vetContent } from "@/lib/moderation";
 import { db } from "@/lib/supabase/admin";
 
 export type LanternState = null | { ok?: boolean; error?: string; held?: boolean; body?: string };
@@ -23,9 +24,9 @@ export async function lightLantern(_: LanternState, form: FormData): Promise<Lan
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const { count } = await admin.from("lanterns").select("id", { count: "exact", head: true }).eq("author_id", me.id).gte("created_at", since);
   if ((count ?? 0) >= LIMITS.lanternsPerDay) return { error: "You've lit your lantern for today. Come back tomorrow.", body };
-  const held = assessRisk(body) === "urgent";
-  // Every lantern is checked by a person before it rises.
-  const { error } = await admin.from("lanterns").insert({ author_id: me.id, body, status: "pending" });
+  const verdict = await vetContent("lantern", body);
+  const held = verdict.status === "pending";
+  const { error } = await admin.from("lanterns").insert({ author_id: me.id, body, status: held ? "pending" : "lit" });
   if (error) return { error: "That didn't light. Please try again.", body };
   revalidatePath("/lanterns");
   return { ok: true, held };

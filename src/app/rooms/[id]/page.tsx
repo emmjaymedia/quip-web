@@ -14,8 +14,9 @@ export const metadata = { title: "A conversation in the room", robots: { index: 
 type Thread = { id: string; title: string; body: string; wants: string; created_at: string; author_id: string | null; author_alias: string | null; status: string };
 type Reply = { id: string; body: string; created_at: string; author_id: string | null; author_alias: string | null };
 
-export default async function ThreadPage({ params }: PageProps<"/rooms/[id]">) {
+export default async function ThreadPage({ params, searchParams }: PageProps<"/rooms/[id]">) {
   const { id } = await params;
+  const { posted } = await searchParams;
   const me = await getProfile();
   if (!me) redirect(`/join?next=/rooms/${id}`);
   const admin = db();
@@ -37,7 +38,8 @@ export default async function ThreadPage({ params }: PageProps<"/rooms/[id]">) {
     <div className="mx-auto grid max-w-[1200px] gap-8 px-5 py-10 md:px-10 lg:grid-cols-[1fr_340px] lg:py-12">
       <div className="grid content-start gap-6">
         <Link href="/rooms" className="inline-flex min-h-11 w-fit items-center gap-2 t-label-m text-[var(--text-brand)]"><ArrowLeft className="size-4" /> Back to the room</Link>
-        {t.status === "pending" && <Notice tone="info" title="Waiting for a moderator">Only you can see this until it&apos;s been read, usually within a few hours.</Notice>}
+        {posted && t.status === "published" && <Notice tone="success" role="status" title="Posted. That took courage.">Your post is live in the room. You can delete it any time.</Notice>}
+        {t.status === "pending" && <Notice tone="info" title="Waiting for a moderator">Because this mentions someone&apos;s safety, only you can see it until a person has read it.</Notice>}
         {t.status === "hidden" && <Notice tone="warning" title="Not published">A moderator didn&apos;t publish this post. You can ask for a review from My space.</Notice>}
 
         <article className="card grid gap-4 p-6 md:p-8">
