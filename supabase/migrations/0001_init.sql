@@ -215,3 +215,10 @@ alter table public.support_resources enable row level security;
 revoke execute on function public.reserve_reply(uuid, int) from public, anon, authenticated;
 revoke execute on function public.new_alias() from public, anon, authenticated;
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+-- The server's service role needs table privileges explicitly (RLS still blocks anon/authenticated).
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant execute on function public.reserve_reply(uuid, int) to service_role;
+grant execute on function public.new_alias() to service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to service_role;

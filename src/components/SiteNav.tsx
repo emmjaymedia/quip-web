@@ -3,6 +3,7 @@ import { LifeBuoy } from "lucide-react";
 import { getProfile } from "@/lib/auth";
 import { Logo } from "@/components/Logo";
 import { DesktopLinks, MobileMenu } from "@/components/NavLinks";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export async function SiteNav() {
   const me = await getProfile();
@@ -13,7 +14,8 @@ export async function SiteNav() {
           <Logo />
           <DesktopLinks />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <ThemeToggle />
           <Link href="/help" className="btn btn-s hidden !min-h-11 text-[var(--text-support)] hover:bg-[var(--bg-support-subtle)] sm:inline-flex">
             <LifeBuoy /> Help now
           </Link>

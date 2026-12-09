@@ -27,7 +27,7 @@ export async function sendMagicLink(_: unknown, form: FormData) {
   });
   if (error) {
     if (/signups? not allowed|user not found/i.test(error.message)) return { error: "We couldn't find that account. Try joining instead." };
-    if (/rate/i.test(error.message)) return { error: "Too many links requested. Please wait a minute and try again." };
+    if (/rate/i.test(error.message)) return { error: "Too many sign-in emails were sent recently. Please wait a few minutes, then try again. Check your inbox: an earlier link may still work." };
     return { error: "We couldn't send the link. Please try again." };
   }
   redirect(`/check-email?email=${encodeURIComponent(email.data)}`);

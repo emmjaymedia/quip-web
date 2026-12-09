@@ -22,10 +22,10 @@ export default async function ThreadPage({ params, searchParams }: PageProps<"/r
   const admin = db();
   if (!admin || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const me = await getProfile();
-  const { data } = await admin.from("threads").select("id, title, body, topic, created_at, respond_by, author_id, status, author:profiles(alias)").eq("id", id).maybeSingle();
+  const { data } = await admin.from("threads").select("id, title, body, topic, created_at, respond_by, author_id, status, author:profiles!threads_author_id_fkey(alias)").eq("id", id).maybeSingle();
   const t = data as unknown as Thread | null;
   if (!t || (t.status !== "published" && t.author_id !== me?.id)) notFound();
-  const { data: replyRows } = await admin.from("replies").select("id, body, created_at, author_id, author:profiles(alias)").eq("thread_id", id).eq("status", "published").order("created_at");
+  const { data: replyRows } = await admin.from("replies").select("id, body, created_at, author_id, author:profiles!replies_author_id_fkey(alias)").eq("thread_id", id).eq("status", "published").order("created_at");
   const replies = (replyRows ?? []) as unknown as Reply[];
   const mine = me && t.author_id === me.id;
 

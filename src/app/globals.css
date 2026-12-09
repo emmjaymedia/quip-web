@@ -251,3 +251,9 @@ em.accent, .accent-italic { font-family: var(--font-display); font-style: italic
   radial-gradient(1.5px 1.5px at 46% 12%, rgb(255 244 204 / .7), transparent 60%), radial-gradient(1px 1px at 63% 44%, rgb(255 244 204 / .5), transparent 60%),
   radial-gradient(1.5px 1.5px at 78% 22%, rgb(255 244 204 / .8), transparent 60%), radial-gradient(1px 1px at 88% 70%, rgb(255 244 204 / .6), transparent 60%),
   radial-gradient(1px 1px at 8% 82%, rgb(255 244 204 / .5), transparent 60%), radial-gradient(1.5px 1.5px at 55% 85%, rgb(255 244 204 / .6), transparent 60%); }
+
+/* Day/Dusk toggle: show the icon and label for the mode you'd switch TO */
+.theme-icon-sun, .theme-label-day { display: none; }
+[data-theme="dusk"] .theme-icon-moon, [data-theme="dusk"] .theme-label-dusk { display: none; }
+[data-theme="dusk"] .theme-icon-sun { display: block; }
+[data-theme="dusk"] .theme-label-day { display: inline; }

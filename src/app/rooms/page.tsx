@@ -18,7 +18,7 @@ export default async function RoomsPage({ searchParams }: PageProps<"/rooms">) {
   if (admin) {
     let q = admin
       .from("threads")
-      .select("id, title, body, topic, created_at, respond_by, author:profiles(alias), replies(count)")
+      .select("id, title, body, topic, created_at, respond_by, author:profiles!threads_author_id_fkey(alias), replies(count)")
       .eq("status", "published")
       .order("created_at", { ascending: false })
       .limit(40);

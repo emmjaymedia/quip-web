@@ -23,7 +23,8 @@ async function loadTargets(refs: { type: string; id: string }[]) {
   for (const type of Object.keys(TABLE) as (keyof typeof TABLE)[]) {
     const ids = refs.filter((r) => r.type === type).map((r) => r.id);
     if (!ids.length) continue;
-    const cols = type === "thread" ? "id, title, body, status, author_id, author:profiles(alias, status)" : "id, body, status, author_id, author:profiles(alias, status)";
+    const author = `author:profiles!${TABLE[type]}_author_id_fkey(alias, status)`;
+    const cols = type === "thread" ? `id, title, body, status, author_id, ${author}` : `id, body, status, author_id, ${author}`;
     const { data } = await admin.from(TABLE[type]).select(cols).in("id", ids);
     for (const r of (data ?? []) as unknown as { id: string; title?: string; body: string; status: string; author_id: string | null; author: { alias: string; status: string } | null }[]) {
       out.set(r.id, { id: r.id, type, text: r.title ? `${r.title}\n\n${r.body}` : r.body, status: r.status, author_id: r.author_id, alias: r.author?.alias ?? null, authorStatus: r.author?.status ?? null });
