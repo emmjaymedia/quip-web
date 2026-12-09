@@ -3,8 +3,11 @@ export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ""
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 export const LAMP_URL = process.env.NEXT_PUBLIC_LAMP_URL ?? "";
 
-/** True once Supabase env vars are set. Without them the app runs in preview mode. */
-export const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+/**
+ * True once all Supabase env vars are set (server-side check: the service role key is
+ * never sent to the browser). Without them the app runs in preview mode.
+ */
+export const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 export const LIMITS = {
   guestReplies: 2,
