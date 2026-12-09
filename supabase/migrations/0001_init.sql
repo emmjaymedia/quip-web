@@ -6,7 +6,7 @@ create extension if not exists pgcrypto;
 
 -- ---------------------------------------------------------------- aliases
 create or replace function public.new_alias() returns text
-language plpgsql volatile as $$
+language plpgsql volatile set search_path = public as $$
 declare
   adj text[] := array['Quiet','Gentle','Steady','Soft','Kind','Still','Warm','Patient','Brave','Calm','Bright','Tender','Hopeful','Easy','Open','Slow'];
   noun text[] := array['Heron','Lantern','Willow','Harbor','Sparrow','Moss','River','Otter','Ember','Meadow','Finch','Cedar','Tide','Pebble','Fern','Owl'];
@@ -70,7 +70,7 @@ create table public.reply_usage (
 
 -- Atomically spend one reply. Returns the new count, or 0 when the limit is reached.
 create or replace function public.reserve_reply(p_user uuid, p_limit int) returns int
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 declare
   d date := (now() at time zone 'utc')::date;
   c int;
@@ -108,12 +108,14 @@ create table public.replies (
   created_at timestamptz not null default now()
 );
 create index on public.replies (thread_id, created_at);
+create index on public.replies (author_id);
 
 create table public.hidden_threads (
   user_id uuid not null references public.profiles(id) on delete cascade,
   thread_id uuid not null references public.threads(id) on delete cascade,
   primary key (user_id, thread_id)
 );
+create index on public.hidden_threads (thread_id);
 
 -- ---------------------------------------------------------------- lantern sky
 create table public.lanterns (
@@ -125,6 +127,7 @@ create table public.lanterns (
   expires_at timestamptz not null default now() + interval '24 hours'
 );
 create index on public.lanterns (status, expires_at);
+create index on public.lanterns (author_id);
 
 create table public.warmth (
   lantern_id uuid not null references public.lanterns(id) on delete cascade,
@@ -147,6 +150,8 @@ create table public.reports (
   resolved_at timestamptz
 );
 create index on public.reports (status, created_at);
+create index on public.reports (reporter_id);
+create index on public.reports (resolved_by);
 
 create table public.moderation_actions (
   id uuid primary key default gen_random_uuid(),
@@ -160,6 +165,7 @@ create table public.moderation_actions (
 );
 create index on public.moderation_actions (created_at desc);
 create index on public.moderation_actions (subject_id);
+create index on public.moderation_actions (actor_id);
 
 create table public.appeals (
   id uuid primary key default gen_random_uuid(),
@@ -172,6 +178,9 @@ create table public.appeals (
   created_at timestamptz not null default now(),
   decided_at timestamptz
 );
+create index on public.appeals (user_id);
+create index on public.appeals (action_id);
+create index on public.appeals (decided_by);
 
 -- ---------------------------------------------------------------- help
 create table public.support_resources (
@@ -203,5 +212,6 @@ alter table public.moderation_actions enable row level security;
 alter table public.appeals enable row level security;
 alter table public.support_resources enable row level security;
 
-revoke execute on function public.reserve_reply(uuid, int) from anon, authenticated;
-revoke execute on function public.new_alias() from anon, authenticated;
+revoke execute on function public.reserve_reply(uuid, int) from public, anon, authenticated;
+revoke execute on function public.new_alias() from public, anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
