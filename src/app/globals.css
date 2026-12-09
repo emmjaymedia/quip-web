@@ -257,3 +257,27 @@ em.accent, .accent-italic { font-family: var(--font-display); font-style: italic
 [data-theme="dusk"] .theme-icon-moon, [data-theme="dusk"] .theme-label-dusk { display: none; }
 [data-theme="dusk"] .theme-icon-sun { display: block; }
 [data-theme="dusk"] .theme-label-day { display: inline; }
+
+/* ============================================================ motion pass */
+@keyframes q-word { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: none; } }
+.reveal-word { animation: q-word 420ms var(--quip-easing-standard) both; }
+
+/* thinking dots breathe instead of blink */
+@keyframes q-breathe-dot { 0%, 100% { transform: scale(0.7); opacity: 0.35; } 50% { transform: scale(1); opacity: 1; } }
+.dot { animation: q-breathe-dot 1.6s var(--quip-easing-drift) infinite; }
+.dot:nth-child(2) { animation-delay: 0.25s; } .dot:nth-child(3) { animation-delay: 0.5s; }
+
+/* lanterns rise into the sky, then drift */
+@keyframes q-lantern-in { from { opacity: 0; transform: translateY(48px) scale(0.96); } to { opacity: 1; transform: none; } }
+.lantern-in { animation: q-lantern-in 1.4s var(--quip-easing-drift) both; }
+
+/* every page arrives softly */
+@keyframes q-page { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-in { animation: q-page var(--quip-duration-slow) var(--quip-easing-standard) both; }
+
+/* alias reveal card */
+.flip { perspective: 1200px; }
+.flip-inner { position: relative; transform-style: preserve-3d; transition: transform 1.1s var(--quip-easing-drift); }
+.flip.is-flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }

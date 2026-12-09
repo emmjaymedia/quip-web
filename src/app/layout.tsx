@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 };
 
 // Applies saved comfort settings before paint so there's no flash.
-const comfortScript = `(function(){try{var c=JSON.parse(localStorage.getItem('quip-comfort')||'{}');var d=document.documentElement;var t=c.theme||'system';if(t==='system'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dusk':'day'}d.dataset.theme=t;if(c.text&&c.text!=='md')d.dataset.text=c.text;if(c.motion==='reduce')d.dataset.motion='reduce'}catch(e){}})();`;
+const comfortScript = `(function(){try{var c=JSON.parse(localStorage.getItem('quip-comfort')||'{}');var d=document.documentElement;var t=c.theme||'system';if(t==='system'){var h=new Date().getHours();t=(matchMedia('(prefers-color-scheme: dark)').matches||h>=20||h<6)?'dusk':'day'}d.dataset.theme=t;if(c.text&&c.text!=='md')d.dataset.text=c.text;if(c.motion==='reduce')d.dataset.motion='reduce'}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

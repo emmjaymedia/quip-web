@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUp, EyeOff, MessageCircle, ShieldCheck, Users, Wind, HeartHandshake } from "lucide-react";
+import { ArrowRight, EyeOff, MessageCircle, ShieldCheck, Users, Wind, HeartHandshake } from "lucide-react";
 import { HelpBar } from "@/components/ui";
+import { HeroAsk } from "@/components/HeroAsk";
+import { HeroScene } from "@/components/HeroScene";
 
 const WAYS = [
   {
@@ -51,13 +53,7 @@ export default function Home() {
               Quip is a quiet place to talk things through, any time. No sign-up to start, no judgement, and free for everyone.
             </p>
 
-            <form action="/talk" className="flex max-w-xl items-center gap-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] p-2 pl-5 shadow-[var(--shadow-md)] focus-within:border-[var(--border-focus)]">
-              <label htmlFor="q" className="sr-only">What&apos;s on your mind?</label>
-              <input id="q" name="q" maxLength={500} autoComplete="off" placeholder="What's on your mind tonight?" className="min-w-0 flex-1 bg-transparent py-2 t-body-m outline-none placeholder:text-ink-3" />
-              <button className="btn btn-primary !min-h-11 !px-4" aria-label="Start talking">
-                <ArrowUp />
-              </button>
-            </form>
+            <HeroAsk />
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 t-label-m muted">
               <Link href="/rooms" className="inline-flex min-h-11 items-center gap-2 text-[var(--text-brand)] hover:underline">
@@ -67,8 +63,7 @@ export default function Home() {
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-[560px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/illustrations/home-at-dusk.svg" alt="" width={560} height={420} className="h-auto w-full" />
+            <HeroScene />
           </div>
         </div>
       </section>

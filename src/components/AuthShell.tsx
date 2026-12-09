@@ -12,7 +12,7 @@ export function AuthShell({ title, lead, children, art = "/illustrations/armchai
       </div>
       <div className="hidden justify-center lg:flex">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={art} alt="" width={320} height={320} className="h-auto w-[320px]" />
+        <img src={art} alt="" width={320} height={320} className="h-auto w-[320px] rounded-[var(--quip-radius-2xl)]" />
       </div>
     </div>
   );

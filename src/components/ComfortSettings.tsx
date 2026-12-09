@@ -7,7 +7,9 @@ const DEFAULTS: Comfort = { theme: "system", text: "md", motion: "full" };
 
 function apply(c: Comfort) {
   const d = document.documentElement;
-  d.dataset.theme = c.theme === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dusk" : "day") : c.theme;
+  const h = new Date().getHours();
+  const night = matchMedia("(prefers-color-scheme: dark)").matches || h >= 20 || h < 6;
+  d.dataset.theme = c.theme === "system" ? (night ? "dusk" : "day") : c.theme;
   if (c.text === "md") delete d.dataset.text; else d.dataset.text = c.text;
   if (c.motion === "reduce") d.dataset.motion = "reduce"; else delete d.dataset.motion;
 }
@@ -20,7 +22,7 @@ const subscribe = (cb: () => void) => {
 };
 
 const GROUPS = [
-  { key: "theme", label: "Appearance", options: [["system", "Match my device"], ["day", "Day"], ["dusk", "Dusk"]] },
+  { key: "theme", label: "Appearance", options: [["system", "Automatic"], ["day", "Day"], ["dusk", "Dusk"]] },
   { key: "text", label: "Text size", options: [["md", "Default"], ["lg", "Larger"], ["xl", "Largest"]] },
   { key: "motion", label: "Motion", options: [["full", "Gentle motion"], ["reduce", "Reduce motion"]] },
 ] as const;
@@ -47,6 +49,7 @@ export function ComfortSettings() {
           </div>
         </fieldset>
       ))}
+      <p className="-mt-4 t-body-s muted">Automatic follows your device, and switches to Dusk after 8pm.</p>
       <div className="block grid gap-2 p-5">
         <h2 className="t-title-m">Leave quickly</h2>
         <p className="t-body-s muted">Press Esc twice, or use the Leave quickly button at the bottom of every page. It opens a weather search and replaces this page in your history.</p>

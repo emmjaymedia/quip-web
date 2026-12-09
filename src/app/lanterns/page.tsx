@@ -77,6 +77,7 @@ export default async function LanternSky() {
               const mine = me?.id === l.author_id;
               return (
                 <li key={l.id} className={`drift grid gap-4 ${i % 2 ? "sm:translate-y-8" : ""}`} style={{ animationDelay: `-${delay}s`, animationDuration: `${7 + hue}s` }}>
+                  <div className="lantern-in grid gap-4" style={{ animationDelay: `${Math.min(i, 8) * 90}ms` }}>
                   <div
                     className="relative rounded-[28px_28px_20px_20px] p-6 shadow-[0_0_48px_rgb(252_212_92/0.28)]"
                     style={{ background: ["linear-gradient(170deg,#fff2c7,#fcd45c 70%,#ee8556)", "linear-gradient(170deg,#fff2c7,#fcd45c 60%,#f9b38d)", "linear-gradient(170deg,#fff8e0,#ffe694 65%,#ee8556)"][hue] }}
@@ -95,6 +96,7 @@ export default async function LanternSky() {
                       </form>
                     )}
                     {!mine && <ReportMenu type="lantern" id={l.id} compact />}
+                  </div>
                   </div>
                 </li>
               );

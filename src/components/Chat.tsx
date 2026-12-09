@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, LifeBuoy, RotateCcw, Wind, Lock, Plus } from "lucide-react";
 import { LIMITS, MODES, type Mode } from "@/lib/config";
+import { GREETING, usePeriod } from "@/lib/timeOfDay";
 import { Mark } from "@/components/Logo";
 
 export type Msg = { role: "you" | "quip" | "support"; body: string; failed?: boolean };
@@ -18,11 +19,26 @@ type Props = {
   limit: number;
 };
 
-const GREETING: Record<Mode, string> = {
-  listen: "Hi. I'm Quip. Tell me what's on your mind and I'll just listen.",
-  think: "Hi. I'm Quip. Tell me what's going on and we'll think it through together.",
-  calm: "Hi. I'm Quip. Let's slow things down. What's happening right now?",
+const MODE_LINE: Record<Mode, string> = {
+  listen: "Tell me what's on your mind and I'll just listen.",
+  think: "Tell me what's going on and we'll think it through together.",
+  calm: "Let's slow things down. What's happening right now?",
 };
+
+/** Reveals a reply word by word, like someone speaking gently. Full text is in the DOM from the start. */
+function Reveal({ text }: { text: string }) {
+  const words = text.split(/(\s+)/);
+  let i = 0;
+  return (
+    <>
+      {words.map((w, k) =>
+        /^\s+$/.test(w) ? w : (
+          <span key={k} className="reveal-word" style={{ animationDelay: `${i++ * 45}ms` }}>{w}</span>
+        ),
+      )}
+    </>
+  );
+}
 
 export function Chat({ initial = [], initialMode = "listen", conversationId: cid = null, prefill, member, remaining: rem, limit }: Props) {
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -35,6 +51,8 @@ export function Chat({ initial = [], initialMode = "listen", conversationId: cid
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const sentPrefill = useRef(false);
+  const [initialCount, setInitialCount] = useState(initial.length);
+  const period = usePeriod();
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -92,6 +110,7 @@ export function Chat({ initial = [], initialMode = "listen", conversationId: cid
 
   const reset = () => {
     setMessages([]);
+    setInitialCount(0);
     setConversationId(null);
     window.history.replaceState(null, "", "/talk");
     inputRef.current?.focus();
@@ -122,7 +141,7 @@ export function Chat({ initial = [], initialMode = "listen", conversationId: cid
         <ol className="flex flex-col gap-4">
           <li className="flex items-start gap-3">
             <Mark />
-            <p className="bubble-ai max-w-[80%]">{GREETING[mode]}</p>
+            <p className="bubble-ai max-w-[80%]">{period ? GREETING[period].quip : "Hi, I'm Quip."} {MODE_LINE[mode]}</p>
           </li>
           {messages.map((m, i) =>
             m.role === "you" ? (
@@ -149,7 +168,7 @@ export function Chat({ initial = [], initialMode = "listen", conversationId: cid
             ) : (
               <li key={i} className="anim-in flex items-start gap-3">
                 <Mark />
-                <p className="bubble-ai max-w-[80%]">{m.body}</p>
+                <p className="bubble-ai max-w-[80%]">{i >= initialCount ? <Reveal text={m.body} /> : m.body}</p>
               </li>
             ),
           )}
