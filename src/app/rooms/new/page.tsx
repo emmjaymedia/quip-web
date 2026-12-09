@@ -1,20 +1,19 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { requireActiveMember } from "@/lib/auth";
-import { NewThreadForm } from "@/components/ThreadForms";
-import { PageHeader, PreviewNotice } from "@/components/ui";
+import { WritePost } from "@/components/RoomForms";
+import { PreviewNotice } from "@/components/ui";
 
-export const metadata = { title: "Share something" };
+export const metadata = { title: "Write a post" };
 
 export default async function NewThread() {
-  const me = await requireActiveMember("/rooms/new");
+  await requireActiveMember("/rooms/new");
   return (
-    <div className="wrap reading pb-16">
-      <PageHeader title="Share something" lead={<>You&apos;ll post as <strong className="text-ink">{me.alias}</strong>. Nobody can see who you really are.</>} />
-      <div className="grid gap-6">
-        <PreviewNotice />
-        <NewThreadForm />
-        <p className="t-caption quiet">Posts that mention someone being in danger go to a moderator first. <Link href="/rules" className="underline">Room rules</Link></p>
-      </div>
+    <div className="mx-auto grid max-w-[1200px] gap-6 px-5 py-10 md:px-10 lg:py-12">
+      <Link href="/rooms" className="inline-flex min-h-11 w-fit items-center gap-2 t-label-m text-[var(--text-brand)]"><ArrowLeft className="size-4" /> Back to the room</Link>
+      <h1 className="t-h1">Write a post</h1>
+      <PreviewNotice />
+      <WritePost />
     </div>
   );
 }

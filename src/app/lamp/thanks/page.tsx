@@ -5,7 +5,7 @@ export const metadata = { title: "Thank you" };
 
 export default function Thanks() {
   return (
-    <section className="relative flex min-h-[calc(100dvh-73px)] items-center justify-center overflow-hidden px-5 py-16" style={{ background: "linear-gradient(180deg,#1b1840 0%,#13213f 100%)" }}>
+    <section className="night-page relative flex min-h-[calc(100dvh-73px)] items-center justify-center overflow-hidden px-5 py-16" style={{ background: "linear-gradient(180deg,#1b1840 0%,#13213f 100%)" }}>
       <div className="stars" aria-hidden />
       <div className="relative grid max-w-[760px] justify-items-center gap-6 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}

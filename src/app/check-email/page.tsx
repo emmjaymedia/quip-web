@@ -10,7 +10,7 @@ export default async function CheckEmail({ searchParams }: PageProps<"/check-ema
   const n = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/me";
   return (
     <AuthShell
-      title="Check your email"
+      step="Step 2 of 2" title="Check your email"
       lead={<>We sent a sign-in email to <strong className="text-ink">{addr || "your inbox"}</strong>. Tap the button in it, or type the code here. Both work once and expire in an hour.</>}
       art="/illustrations/lanterns.svg"
     >

@@ -5,82 +5,108 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 
 const PHASES = [
-  { label: "Breathe in", scale: 1 },
-  { label: "Hold", scale: 1 },
-  { label: "Breathe out", scale: 0.58 },
-  { label: "Hold", scale: 0.58 },
+  { label: "Breathe in…", scale: 1 },
+  { label: "Hold…", scale: 1 },
+  { label: "Breathe out…", scale: 0.62 },
+  { label: "Hold…", scale: 0.62 },
 ] as const;
 const PHASE_MS = 4000;
-const ROUNDS = 6;
+const ROUNDS = 4;
+
+/** A soft sine chime, made in the browser. Only plays when the person turns it on. */
+function chime(ctx: AudioContext, freq: number) {
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = "sine";
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0, ctx.currentTime);
+  g.gain.linearRampToValueAtTime(0.08, ctx.currentTime + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.6);
+  o.connect(g).connect(ctx.destination);
+  o.start();
+  o.stop(ctx.currentTime + 1.7);
+}
 
 export function Breathe() {
-  const [playing, setRunning] = useState(false);
-  const [step, setStep] = useState(0); // total phases completed
-  const [count, setCount] = useState(4);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [step, setStep] = useState(0);
+  const [sound, setSound] = useState(false);
+  const audio = useRef<AudioContext | null>(null);
   const done = step >= ROUNDS * PHASES.length;
   const running = playing && !done;
   const phase = PHASES[step % PHASES.length];
 
   useEffect(() => {
-    if (!running || done) return;
-    let n = 4;
-    timer.current = setInterval(() => {
-      n -= 1;
-      if (n <= 0) {
-        setStep((s) => s + 1);
-        n = 4;
-      }
-      setCount(n);
-    }, PHASE_MS / 4);
-    return () => {
-      if (timer.current) clearInterval(timer.current);
-    };
-  }, [running, done]);
+    if (!running) return;
+    const t = setInterval(() => setStep((s) => s + 1), PHASE_MS);
+    return () => clearInterval(t);
+  }, [running]);
 
-  const restart = () => {
-    setStep(0);
-    setCount(4);
-    setRunning(true);
+  useEffect(() => {
+    if (!running || !sound || !audio.current) return;
+    chime(audio.current, step % 4 === 0 ? 528 : step % 4 === 2 ? 396 : 440);
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(30);
+  }, [step, running, sound]);
+
+  const toggleSound = () => {
+    if (!audio.current) {
+      try {
+        audio.current = new AudioContext();
+      } catch {
+        return;
+      }
+    }
+    setSound((v) => !v);
   };
 
-  const scale = !running && step === 0 ? 0.58 : phase.scale;
+  const begin = () => {
+    if (done) setStep(0);
+    setPlaying(true);
+  };
+
+  const scale = !running && step === 0 ? 0.62 : phase.scale;
   const round = Math.min(ROUNDS, Math.floor(step / PHASES.length) + 1);
 
   return (
-    <section className="night relative flex min-h-[calc(100dvh-4rem)] flex-col items-center justify-center overflow-hidden px-4 py-16 text-center">
+    <section className="night-page relative flex min-h-[calc(100dvh-73px)] flex-col items-center justify-center overflow-hidden px-5 py-16 text-center" style={{ background: "linear-gradient(180deg,#1b1840 0%,#13213f 100%)" }}>
       <div className="stars" aria-hidden />
-      <h1 className="t-h2 relative text-[var(--quip-paper-50)]">Breathe with me</h1>
-      <p className="relative mt-2 t-body-m text-[var(--text-on-night-muted)]">Follow the light. Six slow rounds, about two minutes.</p>
+      <p className="relative t-overline text-[var(--quip-ink-300)]">Breathe with me{running || step > 0 ? ` · round ${round} of ${ROUNDS}` : ""}</p>
 
-      <div className="relative my-12 grid size-72 place-items-center md:size-80" aria-hidden>
+      <div className="relative my-10 grid size-72 place-items-center md:size-80">
+        <div className="absolute inset-0 rounded-full bg-[var(--quip-dusk-600)]/15" aria-hidden />
         <div
-          className="absolute inset-0 rounded-full"
+          className="absolute inset-[10%] grid place-items-center rounded-full shadow-[0_0_80px_rgb(163_152_232/0.35)]"
           style={{
-            background: "radial-gradient(circle at 50% 45%, #fff2c7 0%, #fcd45c 35%, rgb(252 212 92 / 0.25) 62%, transparent 72%)",
+            background: "radial-gradient(circle at 35% 30%, #e2def9 0%, #c6bef2 40%, #8072db 100%)",
             transform: `scale(${scale})`,
             transition: `transform ${PHASE_MS}ms var(--quip-easing-drift)`,
           }}
+          aria-hidden
         />
-        <span className="relative font-serif text-5xl font-light text-[var(--quip-ink-900)]">{running ? count : ""}</span>
+        <p className="relative t-title-l text-[var(--quip-ink-900)]" aria-live="polite">
+          {done ? "Well done." : running ? phase.label : step > 0 ? "Paused" : "Ready?"}
+        </p>
       </div>
 
-      <p className="relative min-h-10 t-h3 text-[var(--quip-paper-50)]" aria-live="polite">
-        {done ? "Well done. Notice how you feel." : running ? phase.label : step > 0 ? "Paused" : "Ready when you are"}
+      <p className="relative t-body-l text-[var(--quip-ink-300)]">
+        {done ? "Notice how you feel. You can go again any time." : "Follow the light. In for four, hold for four, out for four."}
       </p>
-      {running && <p className="relative t-caption text-[var(--text-on-night-muted)]">Round {round} of {ROUNDS}</p>}
 
-      <div className="relative mt-8 flex flex-wrap justify-center gap-2">
-        {done ? (
-          <>
-            <button className="btn btn-lamp" onClick={restart}><RotateCcw /> Go again</button>
-            <Link href="/talk" className="btn btn-secondary">Talk to Quip</Link>
-          </>
-        ) : running ? (
-          <button className="btn btn-secondary" onClick={() => { setRunning(false); setCount(4); }}><Pause /> Pause</button>
+      <div className="relative mt-8 flex flex-wrap items-center justify-center gap-4">
+        {running ? (
+          <button className="btn border-[var(--quip-ink-700)] bg-[var(--quip-night-850)] text-[var(--quip-paper-50)] hover:bg-[var(--quip-night-800)]" onClick={() => setPlaying(false)}><Pause /> Pause</button>
+        ) : done ? (
+          <button className="btn btn-lamp" onClick={begin}><RotateCcw /> Go again</button>
         ) : (
-          <button className="btn btn-lamp btn-l" onClick={() => setRunning(true)}><Play /> {step > 0 ? "Resume" : "Begin"}</button>
+          <button className="btn btn-lamp btn-l" onClick={begin}><Play /> {step > 0 ? "Resume" : "Begin"}</button>
         )}
+        <Link href="/rituals" className="t-label-m text-[var(--quip-dusk-300)] hover:underline">I&apos;m done</Link>
+        <button type="button" role="switch" aria-checked={sound} onClick={toggleSound} className="inline-flex items-center gap-2 t-label-m text-[var(--quip-paper-50)]">
+          <span className={`relative h-6 w-10 rounded-full transition-colors ${sound ? "bg-[var(--quip-dusk-500)]" : "bg-white/15"}`}>
+            <span className={`absolute top-1 size-4 rounded-full bg-white transition-transform ${sound ? "translate-x-5" : "translate-x-1"}`} />
+          </span>
+          Soft chime
+        </button>
       </div>
     </section>
   );

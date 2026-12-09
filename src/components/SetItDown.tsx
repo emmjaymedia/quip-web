@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Feather } from "lucide-react";
+import { MessageCircle, Sparkles, Wind } from "lucide-react";
+import { LanternGlyph } from "@/components/Lantern";
 
+const MAX = 280;
 type Stage = "write" | "release" | "gone";
 
 export function SetItDown() {
@@ -20,41 +22,51 @@ export function SetItDown() {
   };
 
   return (
-    <section className="relative flex min-h-[calc(100dvh-4rem)] flex-col items-center justify-center overflow-hidden px-4 py-16" style={{ background: "var(--gradient-dawn)" }}>
-      <div className="grid w-full max-w-xl gap-6 text-center">
+    <section className="night-page relative flex min-h-[calc(100dvh-73px)] items-center justify-center overflow-hidden px-5 py-16" style={{ background: "linear-gradient(180deg,#1b1840 0%,#13213f 100%)" }}>
+      <div className="stars" aria-hidden />
+      <div className="relative grid w-full max-w-[640px] justify-items-center gap-6 text-center">
         {stage !== "gone" ? (
           <>
-            <h1 className="t-h1 text-balance">Set it down</h1>
-            <p className="t-body-m muted">Write the thought that keeps circling. When you&apos;re ready, let it go. It isn&apos;t saved anywhere, not even by us.</p>
-            <div
-              className="text-left"
-              style={stage === "release" ? { animation: "q-rise var(--quip-duration-ritual) var(--quip-easing-drift) forwards" } : undefined}
-            >
-              <label htmlFor="thought" className="sr-only">Your thought</label>
+            <p className="t-overline text-[var(--quip-ink-300)]">Set it down &middot; nothing is saved, sent or read</p>
+            <h1 className="font-serif text-[clamp(2.25rem,4.5vw,3.25rem)] font-light leading-[1.1] tracking-[-0.02em] text-[var(--quip-paper-50)]">
+              What would you like to <em className="accent-lamp">let go</em> of?
+            </h1>
+            <div className="grid w-full gap-2 rounded-[var(--quip-radius-xl)] border border-white/15 bg-white/[0.06] p-5 text-left" style={stage === "release" ? { animation: "q-rise var(--quip-duration-ritual) var(--quip-easing-drift) forwards" } : undefined}>
+              <label htmlFor="thought" className="sr-only">The thought you want to let go of</label>
               <textarea
                 id="thought"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                maxLength={600}
+                maxLength={MAX}
                 readOnly={stage === "release"}
                 autoFocus
-                placeholder="I keep thinking about…"
-                className="textarea !min-h-48 !rounded-[var(--quip-radius-xl)] !p-6 font-serif text-xl shadow-[var(--shadow-md)]"
+                rows={3}
+                placeholder="Whatever keeps circling…"
+                className="w-full resize-none bg-transparent font-serif text-xl italic leading-snug text-[var(--quip-paper-50)] outline-none placeholder:text-[var(--quip-ink-400)] [font-variation-settings:'WONK'_1]"
               />
+              <div className="flex justify-between t-caption text-[var(--quip-ink-400)]">
+                <span>Stays on this device only</span>
+                <span className="tabular-nums">{text.length} / {MAX}</span>
+              </div>
             </div>
-            <div className="flex justify-center">
-              <button className="btn btn-primary btn-l" onClick={release} disabled={!text.trim() || stage === "release"}>
-                <Feather /> Let it go
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <button className="btn btn-lamp btn-l" onClick={release} disabled={!text.trim() || stage === "release"}>
+                <Sparkles /> Let it drift away
               </button>
+              <Link href="/rituals" className="t-label-m text-[var(--quip-dusk-300)] hover:underline">Not now</Link>
             </div>
           </>
         ) : (
-          <div className="anim-in grid justify-items-center gap-6" role="status">
-            <h1 className="t-h1">It&apos;s gone.</h1>
-            <p className="t-body-l muted max-w-md">You don&apos;t have to carry that one right now. Take a breath before you go back to your day.</p>
-            <div className="flex flex-wrap justify-center gap-2">
-              <button className="btn btn-secondary" onClick={() => setStage("write")}>Set down another</button>
-              <Link href="/rituals/breathe" className="btn btn-primary">Breathe with me</Link>
+          <div className="anim-in grid justify-items-center gap-5" role="status">
+            <LanternGlyph size={64} className="drift" />
+            <h1 className="font-serif text-[clamp(2.25rem,4.5vw,3.25rem)] font-light leading-[1.1] tracking-[-0.02em] text-[var(--quip-paper-50)]">
+              It&apos;s <em className="accent-lamp">gone</em> for now.
+            </h1>
+            <p className="t-body-l max-w-md text-[var(--quip-ink-300)]">Nothing was saved. If it comes back, you can set it down again, as many times as you need.</p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link href="/rituals/breathe" className="btn border-[var(--quip-ink-700)] bg-[var(--quip-night-850)] text-[var(--quip-paper-50)] hover:bg-[var(--quip-night-800)]"><Wind /> Breathe with me</Link>
+              <Link href="/talk" className="btn border-[var(--quip-ink-700)] bg-[var(--quip-night-850)] text-[var(--quip-paper-50)] hover:bg-[var(--quip-night-800)]"><MessageCircle /> Talk privately</Link>
+              <button type="button" onClick={() => setStage("write")} className="t-label-m text-[var(--quip-dusk-300)] hover:underline">Set down another</button>
             </div>
           </div>
         )}

@@ -1,98 +1,119 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { ArrowLeft, EyeOff, Trash2 } from "lucide-react";
+import { notFound, redirect } from "next/navigation";
+import { ArrowLeft, EyeOff, Heart, Trash2 } from "lucide-react";
 import { getProfile } from "@/lib/auth";
-import { topicLabel } from "@/lib/config";
 import { db } from "@/lib/supabase/admin";
-import { hideThread, deleteOwn } from "@/app/actions/rooms";
-import { ReplyForm } from "@/components/ThreadForms";
+import { deleteOwn, hideThread, toggleHelpful, toggleSupport } from "@/app/actions/rooms";
+import { ReplyBox } from "@/components/RoomForms";
 import { ReportMenu } from "@/components/ReportMenu";
-import { HelpBar, Notice, timeAgo } from "@/components/ui";
+import { AliasAvatar, AnonymityNote, Byline, NeedSomeone, RoomRules, WantsTag } from "@/components/Room";
+import { Notice, timeAgo } from "@/components/ui";
 
-type Thread = { id: string; title: string; body: string; topic: string; created_at: string; respond_by: string; author_id: string | null; status: string; author: { alias: string } | null };
-type Reply = { id: string; body: string; created_at: string; author_id: string | null; author: { alias: string } | null };
+export const metadata = { title: "A conversation in the room", robots: { index: false } };
 
-export async function generateMetadata() {
-  return { title: "A conversation in the rooms", robots: { index: false } };
-}
+type Thread = { id: string; title: string; body: string; wants: string; created_at: string; author_id: string | null; author_alias: string | null; status: string };
+type Reply = { id: string; body: string; created_at: string; author_id: string | null; author_alias: string | null };
 
-export default async function ThreadPage({ params, searchParams }: PageProps<"/rooms/[id]">) {
+export default async function ThreadPage({ params }: PageProps<"/rooms/[id]">) {
   const { id } = await params;
-  const { posted } = await searchParams;
+  const me = await getProfile();
+  if (!me) redirect(`/join?next=/rooms/${id}`);
   const admin = db();
   if (!admin || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const me = await getProfile();
-  const { data } = await admin.from("threads").select("id, title, body, topic, created_at, respond_by, author_id, status, author:profiles!threads_author_id_fkey(alias)").eq("id", id).maybeSingle();
-  const t = data as unknown as Thread | null;
-  if (!t || (t.status !== "published" && t.author_id !== me?.id)) notFound();
-  const { data: replyRows } = await admin.from("replies").select("id, body, created_at, author_id, author:profiles!replies_author_id_fkey(alias)").eq("thread_id", id).eq("status", "published").order("created_at");
-  const replies = (replyRows ?? []) as unknown as Reply[];
-  const mine = me && t.author_id === me.id;
+  const { data } = await admin.from("threads").select("id, title, body, wants, created_at, author_id, author_alias, status").eq("id", id).maybeSingle();
+  const t = data as Thread | null;
+  if (!t || (t.status !== "published" && t.author_id !== me.id)) notFound();
+  const [{ data: replyRows }, { data: sup }, { data: helpful }, { data: myAlias }] = await Promise.all([
+    admin.from("replies").select("id, body, created_at, author_id, author_alias").eq("thread_id", id).eq("status", "published").order("created_at"),
+    admin.from("thread_support").select("thread_id").eq("thread_id", id).eq("user_id", me.id).maybeSingle(),
+    admin.from("reply_helpful").select("reply_id").eq("user_id", me.id),
+    admin.from("thread_aliases").select("alias").eq("thread_id", id).eq("user_id", me.id).maybeSingle(),
+  ]);
+  const replies = (replyRows ?? []) as Reply[];
+  const helpfulSet = new Set((helpful ?? []).map((h) => h.reply_id));
+  const mine = t.author_id === me.id;
 
   return (
-    <div className="wrap reading grid gap-8 pb-16 pt-8">
-      <Link href="/rooms" className="inline-flex min-h-11 w-fit items-center gap-2 t-label-m muted hover:text-ink"><ArrowLeft className="size-4" /> All rooms</Link>
-      {posted && <Notice tone="success" role="status" title="Shared. That took courage.">People can now read and reply. You can delete it any time.</Notice>}
-      {t.status !== "published" && <Notice tone="info" title="Waiting for a moderator">Only you can see this until it&apos;s reviewed.</Notice>}
+    <div className="mx-auto grid max-w-[1200px] gap-8 px-5 py-10 md:px-10 lg:grid-cols-[1fr_340px] lg:py-12">
+      <div className="grid content-start gap-6">
+        <Link href="/rooms" className="inline-flex min-h-11 w-fit items-center gap-2 t-label-m text-[var(--text-brand)]"><ArrowLeft className="size-4" /> Back to the room</Link>
+        {t.status === "pending" && <Notice tone="info" title="Waiting for a moderator">Only you can see this until it&apos;s been read, usually within a few hours.</Notice>}
+        {t.status === "hidden" && <Notice tone="warning" title="Not published">A moderator didn&apos;t publish this post. You can ask for a review from My space.</Notice>}
 
-      <article className="grid gap-5">
-        <span className="tag tag-peer w-fit">{topicLabel(t.topic)}</span>
-        <h1 className="t-h2 text-balance">{t.title}</h1>
-        <p className="flex flex-wrap gap-x-2 t-caption quiet">
-          <span>{t.author?.alias ?? "A former member"}{mine ? " (you)" : ""}</span><span aria-hidden>·</span><span>{timeAgo(t.created_at)}</span>
-        </p>
-        <div className="t-body-l whitespace-pre-wrap">{t.body}</div>
-        <div className="flex flex-wrap items-center gap-1 border-y border-line py-2">
-          {mine ? (
-            <form action={deleteOwn}>
-              <input type="hidden" name="type" value="thread" /><input type="hidden" name="id" value={t.id} /><input type="hidden" name="back" value="/rooms" />
-              <button className="btn btn-s text-[var(--text-danger)] hover:bg-[var(--bg-danger-subtle)]"><Trash2 /> Delete my post</button>
-            </form>
-          ) : (
-            <>
-              {me && (
+        <article className="card grid gap-4 p-6 md:p-8">
+          <div className="flex items-start justify-between gap-3">
+            <Byline alias={t.author_alias} when={t.created_at} prefix={mine ? "You posted" : "Posted"} />
+            <WantsTag wants={t.wants} />
+          </div>
+          <h1 className="t-h2 text-balance">{t.title}</h1>
+          <div className="t-body-l whitespace-pre-wrap break-words">{t.body}</div>
+          <div className="flex flex-wrap items-center gap-1 t-label-s muted">
+            {mine ? (
+              <form action={deleteOwn}>
+                <input type="hidden" name="type" value="thread" /><input type="hidden" name="id" value={t.id} /><input type="hidden" name="back" value="/rooms" />
+                <button className="btn btn-s text-[var(--text-danger)] hover:bg-[var(--bg-danger-subtle)]"><Trash2 /> Delete my post</button>
+              </form>
+            ) : (
+              <>
+                <form action={toggleSupport}>
+                  <input type="hidden" name="id" value={t.id} />
+                  <button className={`btn btn-s ${sup ? "text-[var(--text-accent)]" : "text-ink-2 hover:bg-[var(--bg-subtle)]"}`} aria-pressed={!!sup}><Heart fill={sup ? "currentColor" : "none"} /> {sup ? "Support sent" : "Send support"}</button>
+                </form>
                 <form action={hideThread}>
                   <input type="hidden" name="id" value={t.id} />
-                  <button className="btn btn-s text-ink-3 hover:bg-[var(--bg-subtle)] hover:text-ink"><EyeOff /> Hide</button>
+                  <button className="btn btn-s text-ink-2 hover:bg-[var(--bg-subtle)]"><EyeOff /> Hide thread</button>
                 </form>
-              )}
-              <ReportMenu type="thread" id={t.id} />
-            </>
-          )}
-        </div>
-      </article>
+                <ReportMenu type="thread" id={t.id} />
+              </>
+            )}
+          </div>
+        </article>
 
-      <section aria-labelledby="replies" className="grid gap-4">
-        <h2 id="replies" className="t-title-l">{t.respond_by === "nobody" ? "Sharing only" : replies.length ? `Replies (${replies.length})` : "No replies yet"}</h2>
-        {t.respond_by === "nobody" && <p className="t-body-s muted">The author asked for no replies. Reading is enough.</p>}
-        <ol className="grid gap-3">
-          {replies.map((r) => (
-            <li key={r.id} className="card p-5">
-              <div className="mb-2 flex items-start justify-between gap-3">
-                <p className="t-label-m">{r.author?.alias ?? "A former member"}<span className="t-caption quiet font-medium"> · {timeAgo(r.created_at)}</span></p>
-                {me && r.author_id === me.id ? (
-                  <form action={deleteOwn}>
-                    <input type="hidden" name="type" value="reply" /><input type="hidden" name="id" value={r.id} /><input type="hidden" name="back" value={`/rooms/${t.id}`} />
-                    <button className="btn btn-s !min-h-9 !px-3 text-ink-3 hover:text-[var(--text-danger)]" aria-label="Delete my reply"><Trash2 /></button>
-                  </form>
-                ) : (
-                  <ReportMenu type="reply" id={r.id} compact />
-                )}
-              </div>
-              <p className="t-body-m whitespace-pre-wrap">{r.body}</p>
-            </li>
-          ))}
-        </ol>
-        {t.respond_by !== "nobody" && t.status === "published" && (
-          me ? <ReplyForm threadId={t.id} /> : (
-            <div className="block flex flex-wrap items-center justify-between gap-3 p-5">
-              <p className="t-body-s muted">Join free to reply. Your reply stays under your alias.</p>
-              <Link href={`/join?next=/rooms/${t.id}`} className="btn btn-primary btn-s">Join to reply</Link>
-            </div>
-          )
+        {t.status === "published" && (
+          <section aria-labelledby="replies" className="grid gap-4">
+            <h2 id="replies" className="t-h3">{replies.length === 0 ? "No replies yet" : replies.length === 1 ? "1 reply" : `${replies.length} replies`}</h2>
+            {replies.length > 0 && (
+              <ol className="card grid gap-0 divide-y divide-[var(--border-subtle)] px-6">
+                {replies.map((r) => {
+                  const own = r.author_id === me.id;
+                  const isHelp = helpfulSet.has(r.id);
+                  return (
+                    <li key={r.id} className="flex gap-3 py-5">
+                      <AliasAvatar alias={r.author_alias} size={32} />
+                      <div className="grid flex-1 gap-2">
+                        <p className="t-label-m">{r.author_alias ?? "Former member"}{own ? " (you)" : ""} <span className="t-caption quiet font-medium">· {timeAgo(r.created_at)}</span></p>
+                        <p className="t-body-m whitespace-pre-wrap break-words">{r.body}</p>
+                        <div className="flex flex-wrap items-center gap-1 t-label-s">
+                          {own ? (
+                            <form action={deleteOwn}>
+                              <input type="hidden" name="type" value="reply" /><input type="hidden" name="id" value={r.id} /><input type="hidden" name="back" value={`/rooms/${t.id}`} />
+                              <button className="btn btn-s !min-h-9 text-ink-3 hover:text-[var(--text-danger)]"><Trash2 /> Delete</button>
+                            </form>
+                          ) : (
+                            <>
+                              <form action={toggleHelpful}>
+                                <input type="hidden" name="id" value={r.id} /><input type="hidden" name="thread_id" value={t.id} />
+                                <button className={`btn btn-s !min-h-9 ${isHelp ? "text-[var(--text-accent)]" : "text-ink-3 hover:text-ink"}`} aria-pressed={isHelp}><Heart fill={isHelp ? "currentColor" : "none"} /> Helpful</button>
+                              </form>
+                              <ReportMenu type="reply" id={r.id} compact />
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+            <ReplyBox threadId={t.id} alias={myAlias?.alias ?? null} />
+          </section>
         )}
-      </section>
-      <HelpBar />
+      </div>
+      <aside className="grid content-start gap-5">
+        <AnonymityNote />
+        <RoomRules />
+        <NeedSomeone />
+      </aside>
     </div>
   );
 }

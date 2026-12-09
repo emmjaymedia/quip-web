@@ -30,7 +30,10 @@ export async function moderate(form: FormData) {
   if (!p.success || !admin) return;
   const { type, id, op, report_id, note } = p.data;
   const status = op === "approve" ? (type === "lantern" ? "lit" : "published") : op === "hide" ? "hidden" : type === "lantern" ? "hidden" : "removed";
-  const { data: row } = await admin.from(TABLE[type as Target]).update({ status }).eq("id", id).select("author_id").maybeSingle();
+  const patch: Record<string, string> = { status };
+  // A lantern's 24 hours start when it rises, not when it was written.
+  if (type === "lantern" && op === "approve") patch.expires_at = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+  const { data: row } = await admin.from(TABLE[type as Target]).update(patch).eq("id", id).select("author_id").maybeSingle();
   await admin.from("moderation_actions").insert({ actor_id: mod.id, subject_id: row?.author_id ?? null, target_type: type, target_id: id, action: `${op}_${type}`, note: note ?? null });
   if (report_id) await admin.from("reports").update({ status: op === "approve" ? "dismissed" : "actioned", resolved_by: mod.id, resolved_at: new Date().toISOString() }).eq("id", report_id);
   revalidatePath("/console");

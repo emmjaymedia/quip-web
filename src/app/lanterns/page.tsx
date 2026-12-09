@@ -1,19 +1,16 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { Heart } from "lucide-react";
+import { ArrowRight, Heart } from "lucide-react";
 import { getProfile } from "@/lib/auth";
-import { hasSupabase } from "@/lib/config";
 import { db } from "@/lib/supabase/admin";
 import { sendWarmth } from "@/app/actions/lanterns";
 import { LanternForm } from "@/components/LanternForm";
+import { LanternGlyph } from "@/components/Lantern";
 import { ReportMenu } from "@/components/ReportMenu";
 
 export const metadata = { title: "Lantern sky" };
 
-type Lantern = { id: string; body: string; created_at: string; author_id: string | null };
-
-// Deterministic, gentle variety per lantern.
-const seeded = (id: string, n: number) => parseInt(id.replace(/-/g, "").slice(0, 6), 16) % n;
+type Lantern = { id: string; body: string; author_id: string | null };
 
 export default async function LanternSky() {
   const me = await getProfile();
@@ -23,11 +20,11 @@ export default async function LanternSky() {
   if (admin) {
     const { data } = await admin
       .from("lanterns")
-      .select("id, body, created_at, author_id")
+      .select("id, body, author_id")
       .eq("status", "lit")
       .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false })
-      .limit(36);
+      .limit(30);
     lanterns = (data ?? []) as Lantern[];
     const guestKey = (await cookies()).get("quip_wk")?.value;
     const key = me?.id ?? (guestKey ? `g:${guestKey}` : null);
@@ -38,71 +35,66 @@ export default async function LanternSky() {
   }
 
   return (
-    <div className="night relative min-h-[calc(100dvh-4rem)] overflow-hidden">
+    <div className="night-page relative min-h-[calc(100dvh-73px)] overflow-hidden" style={{ background: "linear-gradient(180deg,#1b1840 0%,#13213f 100%)" }}>
       <div className="stars" aria-hidden />
-      <div className="wrap relative grid gap-10 py-12 md:py-16">
-        <header className="grid max-w-2xl gap-4">
-          <h1 className="t-display-m text-balance text-[var(--quip-paper-50)]">
-            The lantern sky. <em className="accent">Nobody here is alone.</em>
-          </h1>
-          <p className="t-body-l text-[var(--text-on-night-muted)]">
-            Each lantern is one line from someone tonight. They glow for a day, then fade. If one speaks to you, send it warmth. There are no counts and no replies.
-          </p>
+      <div className="relative mx-auto grid max-w-[1440px] gap-10 px-5 py-12 md:px-10 md:py-16">
+        <header className="grid justify-items-center gap-3 text-center">
+          <p className="t-overline text-[var(--quip-ink-300)]">Lantern sky</p>
+          <h1 className="font-serif text-[clamp(2.25rem,4vw,3rem)] font-light leading-[1.12] tracking-[-0.02em] text-[var(--quip-paper-50)]">You&apos;re not the only one awake.</h1>
         </header>
 
-        <div className="max-w-2xl">
-          {me ? (
-            <LanternForm />
-          ) : (
-            <div className="glass flex flex-wrap items-center justify-between gap-4 p-6">
-              <p className="t-body-m text-[var(--quip-paper-50)]">Join free to light a lantern of your own.</p>
-              <Link href="/join?next=/lanterns" className="btn btn-lamp">Join to light one</Link>
-            </div>
-          )}
-        </div>
-
         {lanterns.length === 0 ? (
-          <div className="grid justify-items-center gap-4 py-12 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/illustrations/lanterns.svg" alt="" width={200} height={200} className="drift rounded-[var(--quip-radius-xl)] opacity-90" />
-            <p className="t-title-m text-[var(--quip-paper-50)]">{hasSupabase ? "The sky is clear right now" : "The sky lights up once the database is connected"}</p>
-            <p className="t-body-s text-[var(--text-on-night-muted)]">Be the first lantern tonight.</p>
+          <div className="grid justify-items-center gap-3 py-10 text-center">
+            <div className="flex items-end gap-6" aria-hidden>
+              <LanternGlyph size={72} className="drift opacity-60" />
+              <LanternGlyph size={110} className="drift" />
+              <LanternGlyph size={60} className="drift opacity-50" />
+            </div>
+            <p className="t-title-m text-[var(--quip-paper-50)]">The sky is quiet right now</p>
+            <p className="t-body-s text-[var(--quip-ink-300)]">Be the first lantern tonight.</p>
           </div>
         ) : (
-          <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-5">
             {lanterns.map((l, i) => {
-              const hue = seeded(l.id, 3);
-              const delay = (seeded(l.id, 40) / 10).toFixed(1);
               const warm = warmed.has(l.id);
               const mine = me?.id === l.author_id;
+              const lift = ["lg:pt-0", "lg:pt-20", "lg:pt-6", "lg:pt-16", "lg:pt-2"][i % 5];
               return (
-                <li key={l.id} className={`drift grid gap-4 ${i % 2 ? "sm:translate-y-8" : ""}`} style={{ animationDelay: `-${delay}s`, animationDuration: `${7 + hue}s` }}>
-                  <div className="lantern-in grid gap-4" style={{ animationDelay: `${Math.min(i, 8) * 90}ms` }}>
-                  <div
-                    className="relative rounded-[28px_28px_20px_20px] p-6 shadow-[0_0_48px_rgb(252_212_92/0.28)]"
-                    style={{ background: ["linear-gradient(170deg,#fff2c7,#fcd45c 70%,#ee8556)", "linear-gradient(170deg,#fff2c7,#fcd45c 60%,#f9b38d)", "linear-gradient(170deg,#fff8e0,#ffe694 65%,#ee8556)"][hue] }}
-                  >
-                    <p className="font-serif text-lg leading-snug text-[var(--quip-ink-900)]">{l.body}</p>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 px-1">
-                    {mine ? (
-                      <span className="t-caption text-[var(--text-on-night-muted)]">Your lantern</span>
-                    ) : (
-                      <form action={sendWarmth}>
-                        <input type="hidden" name="id" value={l.id} />
-                        <button className={`btn btn-s ${warm ? "text-[var(--quip-lamp-400)]" : "text-[var(--quip-paper-50)] hover:bg-white/10"}`} disabled={warm} aria-pressed={warm}>
-                          <Heart fill={warm ? "currentColor" : "none"} /> {warm ? "Warmth sent" : "Send warmth"}
-                        </button>
-                      </form>
-                    )}
-                    {!mine && <ReportMenu type="lantern" id={l.id} compact />}
-                  </div>
+                <li key={l.id} className={`lantern-in grid justify-items-center ${lift}`} style={{ animationDelay: `${Math.min(i, 10) * 90}ms` }}>
+                  <LanternGlyph size={88} className="drift -mb-6" />
+                  <div className="grid w-full max-w-[240px] gap-1.5 rounded-[var(--quip-radius-lg)] border border-white/10 bg-white/[0.08] px-4 py-3 backdrop-blur-sm">
+                    <p className="t-body-s text-[var(--quip-paper-50)] break-words">{l.body}</p>
+                    <div className="flex items-center justify-between gap-2">
+                      {mine ? (
+                        <span className="t-label-s text-[var(--quip-ink-300)]">Your lantern</span>
+                      ) : (
+                        <form action={sendWarmth}>
+                          <input type="hidden" name="id" value={l.id} />
+                          <button className={`inline-flex min-h-8 items-center gap-1.5 t-label-s ${warm ? "text-[var(--quip-lamp-400)]" : "text-[var(--quip-lamp-400)] hover:underline"}`} disabled={warm} aria-pressed={warm}>
+                            <Heart className="size-4" fill={warm ? "currentColor" : "none"} aria-hidden /> {warm ? "Warmth sent" : "Send warmth"}
+                          </button>
+                        </form>
+                      )}
+                      {!mine && <ReportMenu type="lantern" id={l.id} compact />}
+                    </div>
                   </div>
                 </li>
               );
             })}
           </ul>
         )}
+
+        <div className="grid gap-3">
+          {me ? (
+            <LanternForm />
+          ) : (
+            <div className="mx-auto flex w-full max-w-[720px] flex-wrap items-center justify-between gap-3 rounded-full border border-white/15 bg-white/[0.06] py-2 pl-6 pr-2">
+              <p className="t-body-m text-[var(--quip-paper-50)]">Join free to light a lantern of your own.</p>
+              <Link href="/join?next=/lanterns" className="btn btn-lamp btn-s"><ArrowRight /> Join to light one</Link>
+            </div>
+          )}
+          <p className="text-center t-caption text-[var(--quip-ink-300)]">Checked for safety before it rises &middot; fades after 24 hours &middot; no replies, no profiles, no counts</p>
+        </div>
       </div>
     </div>
   );

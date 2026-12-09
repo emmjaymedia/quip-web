@@ -24,7 +24,8 @@ export async function lightLantern(_: LanternState, form: FormData): Promise<Lan
   const { count } = await admin.from("lanterns").select("id", { count: "exact", head: true }).eq("author_id", me.id).gte("created_at", since);
   if ((count ?? 0) >= LIMITS.lanternsPerDay) return { error: "You've lit your lantern for today. Come back tomorrow.", body };
   const held = assessRisk(body) === "urgent";
-  const { error } = await admin.from("lanterns").insert({ author_id: me.id, body, status: held ? "pending" : "lit" });
+  // Every lantern is checked by a person before it rises.
+  const { error } = await admin.from("lanterns").insert({ author_id: me.id, body, status: "pending" });
   if (error) return { error: "That didn't light. Please try again.", body };
   revalidatePath("/lanterns");
   return { ok: true, held };

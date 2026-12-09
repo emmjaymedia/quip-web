@@ -64,7 +64,7 @@
 }
 
 /* Dusk mode */
-[data-theme="dusk"] {
+[data-theme="dusk"], body:has(.night-page) > header {
   color-scheme: dark;
   --bg-canvas: var(--quip-night-900); --bg-surface: var(--quip-night-850); --bg-raised: var(--quip-night-800);
   --bg-subtle: var(--quip-night-800); --bg-muted: var(--quip-night-700);

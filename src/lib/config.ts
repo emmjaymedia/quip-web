@@ -13,19 +13,27 @@ export const LIMITS = {
   guestReplies: 2,
   memberRepliesPerDay: 10,
   messageMax: 2000,
-  threadTitleMax: 120,
-  threadBodyMax: 4000,
+  threadTitleMax: 100,
+  threadBodyMax: 2000,
   replyMax: 2000,
-  lanternMax: 140,
+  lanternMax: 80,
   lanternsPerDay: 1,
 } as const;
 
 export type Mode = "listen" | "think" | "calm";
 export const MODES: { id: Mode; label: string; hint: string }[] = [
   { id: "listen", label: "Just listen", hint: "No advice. Room to say it." },
-  { id: "think", label: "Help me think", hint: "Gentle questions to untangle it." },
-  { id: "calm", label: "Calm me down", hint: "Slow down, one step at a time." },
+  { id: "think", label: "Help me reflect", hint: "Gentle questions to see it more clearly." },
+  { id: "calm", label: "Think through options", hint: "Look at what you could do next." },
 ];
+
+export const WANTS = [
+  { id: "listening", label: "Just listening", tag: "Wants listening", hint: "I want to be heard, not fixed.", tone: "tag-brand" },
+  { id: "perspectives", label: "Perspectives", tag: "Wants perspectives", hint: "How have others seen this?", tone: "tag-peer" },
+  { id: "ideas", label: "Practical ideas", tag: "Wants practical ideas", hint: "What worked for you?", tone: "tag-accent" },
+] as const;
+export type WantId = (typeof WANTS)[number]["id"];
+export const wantOf = (id: string) => WANTS.find((w) => w.id === id) ?? WANTS[1];
 
 export const TOPICS = [
   { id: "everyday", label: "Everyday weight" },

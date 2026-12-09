@@ -23,7 +23,7 @@ export function AppealForm({ actionId }: { actionId?: string }) {
 export function DeleteAccountForm() {
   const [open, setOpen] = useState(false);
   const [state, action] = useActionState(deleteAccount, null as null | { error?: string });
-  if (!open) return <button className="btn btn-danger" onClick={() => setOpen(true)}>Delete my account</button>;
+  if (!open) return <button className="btn btn-danger btn-s w-fit" onClick={() => setOpen(true)}>Delete account</button>;
   return (
     <form action={action} className="grid gap-3 rounded-[var(--quip-radius-lg)] border border-[var(--border-danger)] bg-[var(--bg-danger-subtle)] p-5">
       <p className="t-body-s">

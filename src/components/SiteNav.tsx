@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 export async function SiteNav() {
   const me = await getProfile();
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-[color-mix(in_srgb,var(--bg-canvas)_90%,transparent)] backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line text-[var(--text-primary)] bg-[color-mix(in_srgb,var(--bg-canvas)_90%,transparent)] backdrop-blur-md">
       <nav className="mx-auto flex h-[73px] max-w-[1440px] items-center justify-between gap-4 px-5 md:px-10 xl:px-20" aria-label="Main">
         <Logo />
         <DesktopLinks />

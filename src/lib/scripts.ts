@@ -13,15 +13,15 @@ const OPENERS: Record<Mode, string[]> = {
   ],
   think: [
     "Let's look at it together, slowly.",
+    "Thank you for putting that into words.",
+    "That's a lot to hold. Let's sit with it for a moment.",
+    "I hear you. Let's slow down and look at it.",
+  ],
+  calm: [
     "Okay. Let's untangle this one thread at a time.",
     "That's a lot of pieces. Let's pick one up first.",
     "Thanks for laying that out. Let's think it through.",
-  ],
-  calm: [
-    "Let's slow everything down for a moment.",
-    "You're here, and right now you're okay to pause.",
-    "Let's take this one breath at a time.",
-    "Nothing needs solving in the next minute. Let's just land.",
+    "Let's look at what you could actually do here.",
   ],
 };
 
@@ -33,16 +33,16 @@ const FOLLOWS: Record<Mode, string[]> = {
     "Is there anything you haven't said out loud yet?",
   ],
   think: [
-    "What would feel like a small step forward, even a tiny one?",
-    "What's in your control here, and what isn't?",
+    "When you say that, what's the part that stings the most?",
     "If a friend told you this, what would you want for them?",
+    "What do you think is underneath that feeling?",
     "What outcome are you most afraid of? And how likely is it, honestly?",
   ],
   calm: [
-    "Try this: breathe in for four, hold for four, out for four. I'll wait.",
-    "Can you name three things you can see from where you are?",
-    "Put both feet on the floor and notice the ground holding you. How does that feel?",
-    "Unclench your jaw and drop your shoulders. What changed, even a little?",
+    "What would feel like a small step forward, even a tiny one?",
+    "What's in your control here, and what isn't?",
+    "What are two options you can see, even imperfect ones?",
+    "If you did nothing for a week, what would happen? And if you acted today?",
   ],
 };
 
@@ -70,7 +70,7 @@ export function scriptedReply(mode: Mode, message: string, turn: number): string
 
 export const SUPPORT_REPLY = {
   urgent:
-    "I'm really glad you told me. What you're describing sounds serious, and you deserve support from a real person right now. If you might act on these thoughts or you're in danger, please contact your local emergency number. You can also reach a crisis line near you. I've put some options below.",
+    "What you're feeling sounds very heavy, and you deserve support from a person right now. I can't call anyone, but the people below are there for exactly this, any time. If you might act on these thoughts or you're in danger, please contact your local emergency number.",
   concern:
     "That sounds really hard, and I don't want you to carry it alone. Talking to someone trained can help. There are free, confidential options below, and I'm still here if you want to keep talking.",
 };

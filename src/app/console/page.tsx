@@ -8,7 +8,7 @@ export const metadata = { title: "Moderation console", robots: { index: false } 
 
 const TABS = [
   ["reports", "Reports"],
-  ["held", "Held for review"],
+  ["held", "Waiting for review"],
   ["appeals", "Appeals"],
   ["audit", "Audit log"],
 ] as const;
@@ -51,7 +51,7 @@ function ItemCard({ item, reportId }: { item: Item; reportId?: string }) {
             <input type="hidden" name="op" value={op} />
             {reportId && <input type="hidden" name="report_id" value={reportId} />}
             <button className={`btn btn-s ${op === "approve" ? "btn-secondary" : op === "hide" ? "btn-secondary" : "btn-danger"}`}>
-              {op === "approve" ? "Keep / approve" : op === "hide" ? "Hide" : "Remove"}
+              {op === "approve" ? "Publish" : op === "hide" ? "Hide" : "Remove"}
             </button>
           </form>
         ))}
@@ -109,7 +109,7 @@ export default async function ConsolePage({ searchParams }: PageProps<"/console"
     ]);
     const refs = [...(t.data ?? []).map((x) => ({ type: "thread", id: x.id })), ...(r.data ?? []).map((x) => ({ type: "reply", id: x.id })), ...(l.data ?? []).map((x) => ({ type: "lantern", id: x.id }))];
     const items = [...(await loadTargets(refs)).values()];
-    body = items.length === 0 ? <EmptyState title="Nothing held" body="Posts mentioning risk wait here for a person to review." /> : (
+    body = items.length === 0 ? <EmptyState title="Nothing waiting" body="New posts and lanterns wait here until a moderator publishes them." /> : (
       <ul className="grid gap-4">{items.map((i) => <li key={i.id} className="card p-5"><ItemCard item={i} /></li>)}</ul>
     );
   }
