@@ -29,10 +29,10 @@ export function QuickExit() {
   return (
     <button
       onClick={leave}
-      className="btn btn-s fixed bottom-4 right-4 z-30 !min-h-11 border-[var(--border-default)] bg-[var(--bg-surface)] text-ink-2 shadow-[var(--shadow-md)] hover:text-ink"
+      className="btn btn-s fixed bottom-4 right-4 z-30 !min-h-11 max-sm:!px-3 border-[var(--border-default)] bg-[var(--bg-surface)] text-ink-2 shadow-[var(--shadow-md)] hover:text-ink"
       aria-label="Leave this site quickly"
     >
-      <LogOut /> Leave quickly
+      <LogOut /> <span className="hidden sm:inline">Leave quickly</span>
     </button>
   );
 }

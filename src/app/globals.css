@@ -1,6 +1,6 @@
 @import "tailwindcss";
-@import "@fontsource-variable/fraunces/index.css";
-@import "@fontsource-variable/fraunces/wght-italic.css";
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
 @import "@fontsource-variable/figtree/index.css";
 
 /* ============================================================
@@ -135,8 +135,9 @@ a { color: inherit; text-decoration: none; }
 .t-label-s { font-weight: 600; font-size: 0.8125rem; line-height: 1.38; }
 .t-caption { font-weight: 500; font-size: 0.8125rem; line-height: 1.38; }
 .t-overline { font-weight: 700; font-size: 0.75rem; line-height: 1.33; letter-spacing: 0.06em; text-transform: uppercase; }
-.t-quote { font-family: var(--font-display); font-style: italic; font-size: 1.375rem; line-height: 1.36; }
-em.accent, .accent-italic { font-family: var(--font-display); font-style: italic; color: var(--text-brand); }
+.t-quote { font-family: var(--font-display); font-style: italic; font-variation-settings: "WONK" 1; font-size: 1.375rem; line-height: 1.36; }
+em.accent, .accent-italic { font-family: var(--font-display); font-style: italic; color: var(--text-brand); font-variation-settings: "WONK" 1, "SOFT" 0; }
+  em.accent-lamp { font-family: var(--font-display); font-style: italic; color: var(--quip-lamp-400); font-variation-settings: "WONK" 1, "SOFT" 0; }
 .muted { color: var(--text-secondary); }
 .quiet { color: var(--text-tertiary); }
 
@@ -281,3 +282,9 @@ em.accent, .accent-italic { font-family: var(--font-display); font-style: italic
 .flip.is-flipped .flip-inner { transform: rotateY(180deg); }
 .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .flip-back { transform: rotateY(180deg); }
+
+/* round header controls (theme, accessibility, menu) */
+.nav-circle { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--border-default);
+  background: var(--bg-surface); color: var(--text-primary); transition: background var(--quip-duration-quick); }
+.nav-circle:hover { background: var(--bg-subtle); }
+.nav-circle svg { width: 20px; height: 20px; }

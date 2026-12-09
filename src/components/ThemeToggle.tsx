@@ -17,7 +17,7 @@ export function ThemeToggle() {
 
   // Icons swap with CSS from <html data-theme>, so the server render never mismatches.
   return (
-    <button type="button" onClick={toggle} className="theme-toggle btn btn-s !min-h-11 !px-3 text-ink-2 hover:bg-[var(--bg-subtle)] hover:text-ink">
+    <button type="button" onClick={toggle} className="theme-toggle nav-circle">
       <Moon className="theme-icon-moon" aria-hidden />
       <Sun className="theme-icon-sun" aria-hidden />
       <span className="theme-label-dusk sr-only">Switch to night mode</span>

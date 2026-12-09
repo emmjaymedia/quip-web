@@ -41,15 +41,19 @@ export type TopicId = (typeof TOPICS)[number]["id"];
 export const topicLabel = (id: string) => TOPICS.find((t) => t.id === id)?.label ?? "Everyday weight";
 
 /**
- * Monthly running costs shown on /lamp. These are planning estimates in USD:
- * replace them with real figures each month so the page stays honest.
+ * Monthly running costs shown on /lamp and the landing page. During testing these are the
+ * placeholder figures from the design; replace them with real numbers before launch.
  */
 export const LAMP_COSTS = {
-  updated: "Planning estimate",
+  updated: "Updated 1 Dec 2026",
+  coveredPercent: 75,
   items: [
-    { label: "Hosting and bandwidth", amount: 20 },
-    { label: "Database and sign-in", amount: 25 },
-    { label: "Email delivery", amount: 15 },
-    { label: "Moderation tools", amount: 40 },
+    { label: "AI listener (model usage)", amount: 96 },
+    { label: "Hosting, database & backups", amount: 42 },
+    { label: "Safety & moderation tools", amount: 28 },
+    { label: "Email & domain", amount: 14 },
   ],
 };
+
+export const coverageLabel = (p: number) =>
+  p >= 100 ? "This month\u2019s costs, fully covered" : p >= 60 ? "This month\u2019s costs, mostly covered" : "This month\u2019s costs, partly covered";
